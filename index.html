@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boussole politique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: civique, sobre, rigoureux — un isoloir, pas un quiz de magazine
+   IDEA: le bulletin de vote et l'hémicycle ; chaque réponse place un pion sur six axes
+   PICTURE: un hémicycle de sièges qui se remplit, puis six réglettes de résultat
+   COLOUR and TYPE: blanc papier, encre noire, un cobalt d'accent, orange pour l'ami ; Archivo large
+   LAYOUT: une colonne calme, une question à la fois, résultats en réglettes empilées */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#101114,#eceef2);--mut:light-dark(#5d6068,#9aa0aa);--line:light-dark(#d9dbe0,#2a2d33);--soft:light-dark(#f2f3f5,#181a1e);--acc:light-dark(#2443d6,#7d93ff);--fr:light-dark(#d96a00,#ffa64a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:820px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:48px;padding:10px 22px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;border-radius:4px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-top:10px solid var(--ink)}
+.intro{display:grid;gap:28px}
+.intro h1{font-size:clamp(34px,6vw,52px)}
+.intro p{max-width:62ch;margin:0}
+.hemi{width:100%;aspect-ratio:2/1.05;display:block}
+.facts{display:flex;flex-wrap:wrap;gap:8px 24px;color:var(--mut);font-size:15px}
+.facts b{color:var(--ink)}
+.friendnote{border-left:4px solid var(--fr);padding:10px 14px;background:var(--soft)}
+</style>
+<div class="top"></div>
+<section id="vIntro" class="wrap intro">
+  <h1>Boussole politique : situez vos idées sur six axes</h1>
+  <svg class="hemi" id="hemi" viewBox="0 0 400 210" aria-hidden="true"></svg>
+  <p>34 dilemmes concrets, sans questions caricaturales. Pour chacun, choisissez la position la plus proche de la vôtre, même si aucune n’est parfaite. Le résultat vous place sur six axes indépendants puis vous rapproche des grandes familles idéologiques.</p>
+  <div class="facts"><span><b>34</b> questions</span><span><b>6</b> axes</span><span><b>20</b> familles d’idées</span><span>environ <b>10 min</b></span></div>
+  <div id="friendIntro" class="friendnote hide"></div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <button class="btn" id="bStart">Commencer</button>
+    <button class="btn ghost hide" id="bResume">Reprendre où j’en étais</button>
+  </div>
+</section>
+
+<style>
+.prog{height:6px;background:var(--soft);margin-bottom:24px}
+.prog i{display:block;height:100%;background:var(--acc);transition:width .25s}
+.qmeta{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;margin-bottom:10px}
+.qtext{font-size:clamp(22px,3.4vw,30px);margin-bottom:24px}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start;text-align:left;padding:14px 16px;min-height:56px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;transition:border-color .15s}
+.opt:hover{border-color:var(--ink)}
+.opt.on{border-color:var(--acc);background:var(--soft)}
+.opt span:first-child{width:28px;height:28px;border:2px solid var(--line);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px}
+.opt.on span:first-child{background:var(--acc);border-color:var(--acc);color:#fff}
+.qnav{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.skip{background:none;border:0;color:var(--mut);text-decoration:underline;min-height:44px;padding:0 6px}
+</style>
+<section id="vQuiz" class="wrap hide">
+  <div class="prog"><i id="pBar"></i></div>
+  <div class="qmeta"><span id="qTheme"></span><span id="qNum"></span></div>
+  <h2 class="qtext" id="qText"></h2>
+  <div class="opts" id="qOpts"></div>
+  <div class="qnav">
+    <button class="btn ghost" id="bPrev">Précédent</button>
+    <button class="skip" id="bSkip">Sans avis / je ne sais pas</button>
+  </div>
+</section>
+
+<style>
+.res h1{font-size:clamp(30px,5.5vw,48px);margin:6px 0 10px}
+.kick{color:var(--mut);font-size:15px}
+.lead{max-width:62ch;margin:0 0 30px}
+.axes{display:grid;gap:22px;margin:10px 0 40px}
+.ax h3{font-size:17px;font-stretch:100%;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ax h3 small{font-weight:500;color:var(--mut);font-size:14px}
+.track{position:relative;height:14px;background:linear-gradient(90deg,var(--soft),var(--line),var(--soft));border-radius:7px}
+.track::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--mut)}
+.pin{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--acc);border:3px solid var(--bg);z-index:2;transition:left .4s}
+.pin.fr{background:var(--fr);z-index:1}
+.poles{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-top:6px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-bottom:16px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.cards{display:grid;gap:14px;margin:14px 0 30px}
+.card{border:2px solid var(--line);border-radius:6px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+.card.first{border-color:var(--ink)}
+.card h3{font-size:21px}
+.card .pc{font-size:28px;font-weight:800;font-stretch:112%;grid-row:span 2;align-self:start}
+.card p{margin:0;grid-column:1/-1}
+.card .ref{color:var(--mut);font-size:14px}
+details{border-top:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.rank{display:grid;gap:6px;margin-top:12px}
+.rk{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:15px}
+.rk .b{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:4px}
+.rk .b i{display:block;height:100%;background:var(--acc)}
+.rk em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.box{background:var(--soft);padding:20px;border-radius:6px;margin:24px 0;display:grid;gap:12px}
+.box h2{font-size:24px}
+.box p{margin:0}
+textarea,input[type=text]{width:100%;font:16px/1.4 ui-monospace,monospace;padding:12px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+input[type=text]{font-family:inherit}
+textarea{min-height:84px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ok{color:var(--acc);font-weight:700;font-size:15px}
+.dis{display:grid;gap:12px;margin-top:8px}
+.dis div{border-left:4px solid var(--line);padding:4px 0 4px 12px;font-size:15px}
+.dis b{display:block;margin-bottom:2px}
+.you{color:var(--acc)}.him{color:var(--fr)}
+.note{color:var(--mut);font-size:14px;max-width:66ch}
+</style>
+<section id="vRes" class="wrap res hide">
+  <div class="kick" id="rKick">Votre résultat</div>
+  <h1 id="rTitle"></h1>
+  <p class="lead" id="rLead"></p>
+  <div id="rLegend" class="legend hide"><span><i style="background:var(--acc)"></i><span id="lgYou">Vous</span></span><span><i style="background:var(--fr)"></i><span id="lgFr">Votre ami</span></span></div>
+  <div class="axes" id="rAxes"></div>
+
+  <div id="rCompare" class="box hide"></div>
+
+  <h2 style="font-size:26px">Familles idéologiques les plus proches</h2>
+  <div class="cards" id="rCards"></div>
+  <details><summary>Voir le classement complet des 20 familles</summary><div class="rank" id="rRank"></div></details>
+
+  <div class="box">
+    <h2>Comparer avec un ami</h2>
+    <p>Envoyez-lui le lien de cette page, puis votre code ci-dessous. À la fin de son QCM, il pourra le coller pour voir vos positions côte à côte et vos plus gros désaccords. Ça marche aussi dans l’autre sens.</p>
+    <label for="myName">Votre prénom (affiché chez votre ami)</label>
+    <input type="text" id="myName" placeholder="Prénom" maxlength="30">
+    <textarea id="myCode" readonly aria-label="Votre code de résultat"></textarea>
+    <div class="row"><button class="btn" id="bCopy">Copier mon code</button><span class="ok" id="copyOk"></span></div>
+  </div>
+
+  <div class="box">
+    <h2>Coller le code d’un ami</h2>
+    <textarea id="frCode" placeholder="BOUSSOLE-…" aria-label="Code de votre ami"></textarea>
+    <div class="row"><button class="btn" id="bCmp">Comparer</button><span class="ok" id="cmpErr"></span></div>
+  </div>
+
+  <p class="note">Ce test est un outil de réflexion, pas une mesure scientifique. Les six axes simplifient des débats réels, et chaque famille idéologique recouvre elle-même des courants très divers. Les noms cités sont des références intellectuelles, pas des partis actuels.</p>
+  <div class="row" style="margin-top:20px"><button class="btn ghost" id="bReview">Revoir mes réponses</button><button class="btn ghost" id="bRestart">Recommencer à zéro</button></div>
+</section>
+
+<script>
+{
+const AX=[
+ {k:'e',n:'Économie',l:'collectiviste',r:'pro-marché'},
+ {k:'s',n:'Mœurs et culture',l:'progressiste',r:'conservateur'},
+ {k:'a',n:'Autorité',l:'libertaire',r:'autoritaire'},
+ {k:'n',n:'Rapport à la nation',l:'cosmopolite',r:'souverainiste'},
+ {k:'v',n:'Écologie',l:'productiviste',r:'écologiste'},
+ {k:'r',n:'Méthode du changement',l:'réformiste',r:'radical'}];
+
+const Q=[
+['Économie','Une grande entreprise française, rentable, annonce la délocalisation de 2 000 emplois. Que devrait faire la puissance publique ?',[
+ ['Ne pas intervenir dans la gestion ; plutôt rendre le pays plus compétitif pour éviter les prochains départs.',{e:2}],
+ ['Exiger le remboursement des aides publiques reçues, sans bloquer la décision.',{e:0,r:-1}],
+ ['Donner aux salariés un droit de veto ou une priorité de reprise en coopérative.',{e:-1.5,a:-.5,r:.5}],
+ ['Nationaliser temporairement le site si l’activité est stratégique.',{e:-1,n:1,a:.5}],
+ ['Exproprier : les moyens de production devraient de toute façon appartenir à la collectivité.',{e:-2,r:2}]]],
+['Fiscalité','Laquelle de ces positions sur l’héritage est la plus proche de la vôtre ?',[
+ ['Transmettre à ses enfants est légitime ; les droits de succession devraient être fortement réduits.',{e:2,s:1}],
+ ['Une taxation modérée, avec des abattements qui protègent les classes moyennes.',{e:.5,r:-1}],
+ ['Taxer fortement les très gros héritages pour limiter les dynasties de fortune.',{e:-1}],
+ ['Plafonner l’héritage et verser à chaque jeune un capital de départ financé ainsi.',{e:-1.5,r:1}],
+ ['L’héritage privé du capital productif devrait disparaître.',{e:-2,r:2}]]],
+['Travail','L’automatisation et l’IA menacent de nombreux emplois. La meilleure réponse ?',[
+ ['Laisser faire : de nouveaux métiers apparaîtront, comme lors des révolutions industrielles passées.',{e:2,v:-1}],
+ ['Investir massivement dans la formation et la reconversion.',{e:0,r:-1}],
+ ['Instaurer un revenu universel inconditionnel.',{e:-1,a:-1,r:1}],
+ ['Réduire le temps de travail pour partager les gains de productivité.',{e:-1.5,v:.5}],
+ ['Freiner ou taxer l’automatisation pour protéger l’emploi et les savoir-faire.',{e:-.5,s:.5,n:.5,v:.5}]]],
+['Services publics','L’hôpital d’une petite ville est déficitaire et certaines spécialités y sont peu utilisées.',[
+ ['Fermer ces services et concentrer les moyens dans de grands centres, plus sûrs et plus efficaces.',{e:1,r:-1}],
+ ['Ouvrir à des acteurs privés pour maintenir une offre de soins.',{e:2}],
+ ['Maintenir coûte que coûte : l’égalité entre territoires passe avant la rentabilité.',{e:-1.5,n:.5}],
+ ['Confier la gouvernance aux élus locaux et aux usagers, avec un financement national.',{e:-1,a:-1.5,v:.5}]]],
+['Commerce','L’Europe négocie un accord de libre-échange avec un grand bloc agricole étranger.',[
+ ['Signer : le libre-échange enrichit globalement les deux parties.',{e:2,n:-1.5,v:-1}],
+ ['Signer seulement avec des clauses miroirs strictes sur les normes sociales et environnementales.',{e:0,n:-.5,v:1,r:-1}],
+ ['Refuser : il faut protéger notre agriculture et notre souveraineté alimentaire.',{n:2,e:-.5}],
+ ['Refuser : il faut relocaliser et réduire le transport de marchandises en général.',{n:.5,v:2,e:-1,r:1}]]],
+['Europe','Quel avenir souhaitez-vous pour l’Union européenne ?',[
+ ['Un véritable État fédéral européen, avec un budget et une armée communs.',{n:-2}],
+ ['Approfondir l’intégration progressivement, sans brusquer les peuples.',{n:-1,r:-1}],
+ ['Une Europe des nations : coopérer, mais rendre des compétences aux États.',{n:1}],
+ ['Sortir de l’Union européenne.',{n:2,r:1.5}],
+ ['Désobéir aux traités actuels, qui imposent une politique économique libérale.',{e:-1.5,n:1,r:1.5}]]],
+['Immigration','Quelle orientation pour la politique migratoire ?',[
+ ['À terme, la liberté de circulation et d’installation : les frontières sont arbitraires.',{n:-2,s:-1.5,r:1}],
+ ['Une immigration choisie selon les besoins économiques, avec une intégration exigeante.',{e:1}],
+ ['Un accueil large et la régularisation des travailleurs présents ; l’enjeu est l’intégration.',{n:-1,s:-1}],
+ ['Réduire fortement l’immigration et durcir l’accès à la nationalité.',{n:1.5,s:1,a:1}],
+ ['Arrêter quasiment l’immigration et organiser des retours à grande échelle.',{n:2,s:2,a:1.5,r:1.5}]]],
+['Identité','Qu’est-ce qui fait, selon vous, qu’on est français ?',[
+ ['Adhérer aux principes républicains et respecter la loi ; l’origine ne compte pas.',{s:-.5}],
+ ['Partager une langue, une culture et une histoire qu’il faut transmettre et auxquelles il faut s’assimiler.',{s:1,n:1}],
+ ['Un héritage de civilisation, notamment chrétien, qui ne s’acquiert pas qu’avec des papiers.',{s:2,n:2}],
+ ['La nationalité est une construction ; je me sens d’abord citoyen du monde.',{n:-2,s:-1}],
+ ['Une identité plurielle, faite des apports successifs de toutes les populations.',{s:-1.5,n:-1}]]],
+['Laïcité','Le port de signes religieux visibles :',[
+ ['Liberté totale, y compris pour les agents publics : l’État n’a pas à juger des croyances.',{a:-1.5,s:-1}],
+ ['Neutralité pour les agents de l’État, liberté pour les usagers et dans la rue.',{a:-.5,r:-1}],
+ ['Étendre l’interdiction (université, sorties scolaires, voire espace public).',{a:1.5,s:.5,n:1}],
+ ['La laïcité a trop effacé le christianisme, qu’il faut réaffirmer comme socle de notre culture commune.',{s:2,n:1}]]],
+['Bioéthique','La gestation pour autrui (GPA) :',[
+ ['Interdite : marchandisation du corps. Et je suis aussi réservé sur la PMA pour toutes.',{s:2}],
+ ['Interdite, parce qu’elle exploite des femmes pauvres, même si je soutiens la PMA pour toutes.',{s:-.5,e:-1}],
+ ['Interdite en France, mais il faut reconnaître la filiation des enfants nés de GPA à l’étranger.',{s:0,r:-1}],
+ ['Autoriser une GPA « éthique », non commerciale et strictement encadrée.',{s:-1}],
+ ['Autoriser : chacun dispose de son corps, y compris par contrat.',{s:-1.5,e:1,a:-1.5}]]],
+['Fin de vie','L’aide active à mourir :',[
+ ['Ouvrir largement, y compris pour des souffrances psychiques graves.',{s:-2,a:-1}],
+ ['Autoriser pour les malades incurables en phase avancée, avec des garde-fous stricts.',{s:-1}],
+ ['Développer d’abord les soins palliatifs ; le cadre actuel suffit.',{s:1,r:-1}],
+ ['Opposé par principe : la vie n’est pas à la disposition de la loi.',{s:2}]]],
+['Sécurité','La reconnaissance faciale automatisée dans les lieux publics :',[
+ ['Oui, généralisée : la sécurité est la première des libertés.',{a:2}],
+ ['Oui, mais limitée aux grands événements et sous contrôle d’un juge.',{a:.5,r:-1}],
+ ['Non : le risque pour les libertés publiques est trop grand.',{a:-1.5}],
+ ['Non, et il faudrait même démanteler une large part de la surveillance existante.',{a:-2,r:1.5}]]],
+['Justice','Pour faire reculer la délinquance, la priorité devrait être :',[
+ ['Des peines plus sévères et plus de places de prison.',{a:2,s:1}],
+ ['La certitude et la rapidité de la sanction, plus que sa sévérité.',{a:.5,r:-1}],
+ ['La prévention, l’éducation, les peines alternatives et la réinsertion.',{a:-1,s:-1}],
+ ['S’attaquer d’abord aux causes sociales : pauvreté, ségrégation urbaine.',{e:-1,a:-1.5,s:-1}],
+ ['Abolir la prison à terme au profit de la justice restaurative.',{a:-2,r:2,s:-1}]]],
+['Ordre public','Une manifestation dégénère en violences.',[
+ ['Fermeté totale : l’autorité de l’État ne se négocie pas.',{a:2}],
+ ['Fermeté contre les casseurs, protection scrupuleuse du droit de manifester.',{a:.5}],
+ ['La désescalade doit primer ; les violences policières sont un problème structurel.',{a:-1.5,s:-.5}],
+ ['La violence politique peut être légitime face à un pouvoir qui n’écoute pas.',{a:-1,r:2}]]],
+['Institutions','Quel mode de décision vous semble le meilleur ?',[
+ ['Un exécutif fort et stable, capable de trancher vite.',{a:1.5}],
+ ['Un régime parlementaire à la proportionnelle, qui oblige aux compromis.',{a:-.5,r:-.5}],
+ ['Plus de démocratie directe : référendum d’initiative citoyenne, assemblées tirées au sort.',{a:-1,r:1}],
+ ['Confier davantage de décisions à des experts et autorités indépendantes, à l’abri des passions électorales.',{a:.5,n:-1,r:-1.5}],
+ ['Une démocratie de conseils très décentralisée, avec des mandats révocables.',{a:-2,e:-1,r:2}]]],
+['Territoires','Quel échelon devrait avoir le plus de pouvoir ?',[
+ ['Un État central fort, garant de l’égalité entre territoires.',{a:1,n:.5}],
+ ['Les régions, avec une vraie autonomie fiscale et législative.',{a:-1,n:-.5}],
+ ['Les communes et bassins de vie, au plus près des habitants.',{a:-1.5,v:.5}],
+ ['Peu importe l’échelon, seule compte l’efficacité de l’action.',{r:-1}]]],
+['Climat','Pour atteindre la neutralité carbone, il faut surtout :',[
+ ['Faire confiance à l’innovation et au marché, avec un prix du carbone.',{e:1.5,v:-.5}],
+ ['Une planification écologique par l’État, avec de grands investissements publics.',{e:-1,v:1.5,a:.5}],
+ ['La sobriété : consommer moins, quitte à accepter moins de croissance.',{v:2,r:1}],
+ ['Agir, mais sans faire payer les classes populaires ; aux grands pollueurs étrangers de faire plus d’abord.',{v:-1,n:1}],
+ ['Je doute que l’urgence climatique soit aussi grave qu’on le dit.',{v:-2,s:1}]]],
+['Énergie','Le nucléaire :',[
+ ['Le relancer massivement : énergie décarbonée et souveraine.',{v:-.5,n:1}],
+ ['Garder le parc existant et développer les renouvelables en parallèle.',{r:-1}],
+ ['En sortir progressivement au profit des renouvelables.',{v:1.5}],
+ ['Réduire d’abord la consommation ; le choix de la source est secondaire.',{v:2,r:1}]]],
+['Croissance','La croissance économique :',[
+ ['Elle est indispensable : c’est elle qui finance le progrès social.',{v:-2,e:.5}],
+ ['Une croissance « verte », découplée des émissions, est possible.',{r:-1}],
+ ['Il faut cesser d’en faire l’objectif et suivre d’autres indicateurs de bien-être.',{v:1}],
+ ['Une décroissance matérielle des pays riches est inévitable et souhaitable.',{v:2,r:1.5}]]],
+['Agriculture','Quelle position vous parle le plus ?',[
+ ['Les agriculteurs étouffent sous les normes : il faut alléger.',{v:-1.5,e:1}],
+ ['Il faut financer leur transition vers l’agroécologie.',{v:1,e:-.5}],
+ ['Il faut défendre le monde rural et ses traditions (élevage, chasse) face aux injonctions urbaines.',{s:1.5,n:1,v:-.5}],
+ ['Il faut réduire fortement l’élevage, voire reconnaître des droits aux animaux.',{v:2,s:-1.5,r:1}]]],
+['Logement','Face à la crise du logement dans les grandes villes :',[
+ ['Libérer la construction en allégeant normes et règles d’urbanisme.',{e:2}],
+ ['Encadrer les loyers et imposer des quotas de logements sociaux.',{e:-1}],
+ ['Réquisitionner les logements vacants et taxer lourdement les multipropriétaires.',{e:-2,r:1.5,a:.5}],
+ ['Revitaliser les villes moyennes et les campagnes pour désengorger les métropoles.',{n:.5,v:.5}]]],
+['Protection sociale','L’assurance chômage :',[
+ ['Durcir les conditions pour inciter au retour à l’emploi.',{e:1.5,s:.5}],
+ ['Garder un système généreux : c’est un droit acquis par les cotisations.',{e:-1}],
+ ['La remplacer par un revenu de base unique, simple et sans conditions.',{a:-1.5,r:1}],
+ ['Instaurer une garantie d’emploi : l’État embauche quiconque veut travailler.',{e:-1.5,a:.5}]]],
+['Retraites','Le financement des retraites :',[
+ ['Aller vers la capitalisation individuelle : plus de liberté de choix.',{e:2}],
+ ['Garder la répartition, mais travailler plus longtemps pour l’équilibrer.',{e:.5,r:-1}],
+ ['Garder la répartition, financée par plus de cotisations patronales et une taxation du capital.',{e:-1.5}],
+ ['Partir plus tôt et partager le travail.',{e:-2,r:1}]]],
+['Géopolitique','La place de la France dans le monde :',[
+ ['Ancrée fermement dans l’OTAN et le camp occidental.',{n:-1,a:.5}],
+ ['Une défense européenne autonome.',{n:-1.5}],
+ ['L’indépendance nationale : non-alignée, parlant avec tout le monde.',{n:2}],
+ ['Réduire fortement les dépenses militaires et sortir de la logique des blocs.',{a:-1.5,r:1,n:-.5}]]],
+['Libertés','Le cannabis :',[
+ ['Légaliser avec un monopole d’État, pour la santé publique et les recettes.',{a:-1,s:-1}],
+ ['Dépénaliser l’usage, mais pas la vente.',{a:-.5}],
+ ['Maintenir l’interdiction et renforcer la répression.',{a:2,s:1}],
+ ['Un marché libre : chacun est responsable de ce qu’il consomme.',{a:-2,e:2}]]],
+['Expression','La liberté d’expression :',[
+ ['Quasi absolue, même pour des propos choquants ; seuls les appels directs à la violence sont punis.',{a:-1.5}],
+ ['Le cadre actuel (diffamation, incitation à la haine) est équilibré.',{r:-1}],
+ ['Il faut mieux réguler les réseaux sociaux et sanctionner les discours de haine.',{a:1,s:-1}],
+ ['Il faut contrôler davantage les médias et contenus qui sapent la cohésion nationale et les valeurs.',{a:2,s:1.5}]]],
+['Égalité','Pour lutter contre les discriminations :',[
+ ['Discrimination positive et quotas, pour corriger des inégalités systémiques.',{s:-2,e:-.5}],
+ ['Sanctions, testings et égalité des chances, mais pas de quotas.',{s:-.5,r:-1}],
+ ['L’égalité en droit est acquise ; les politiques identitaires divisent.',{s:1}],
+ ['Les différences entre hommes et femmes ont aussi une part naturelle qu’on aurait tort de nier.',{s:2}]]],
+['Éducation','L’école doit d’abord :',[
+ ['Transmettre les savoirs fondamentaux, avec l’autorité du maître.',{s:1,a:1}],
+ ['Former des esprits critiques et autonomes, par des pédagogies actives.',{s:-1,a:-1}],
+ ['Corriger les inégalités sociales, en donnant plus à ceux qui ont moins.',{e:-1,s:-.5}],
+ ['Laisser plus de choix aux familles : écoles privées, chèque éducation, instruction à domicile.',{e:1.5,a:-1,s:.5}]]],
+['Système','Le capitalisme, pour vous, c’est :',[
+ ['Le meilleur système connu : il faut surtout le libérer.',{e:2}],
+ ['Un bon système, à condition d’être fortement régulé.',{r:-1}],
+ ['Un système à dépasser progressivement : coopératives, communs, économie sociale.',{e:-1.5,v:.5}],
+ ['Un système à abolir.',{e:-2,r:2}],
+ ['Le problème n’est pas le marché mais la finance mondialisée, déconnectée des nations.',{n:1.5,e:-.5}]]],
+['Changement','Comment le changement politique doit-il se faire ?',[
+ ['Par petites touches, en préservant ce qui fonctionne.',{r:-2}],
+ ['Par de grandes réformes votées, dans le cadre des institutions actuelles.',{r:-.5}],
+ ['Par une rupture : nouvelle constitution, changement de régime.',{r:1.5}],
+ ['Par les luttes sociales, la désobéissance civile et la mobilisation hors des urnes.',{r:1.5,a:-1}]]],
+['Tradition','Les traditions :',[
+ ['Elles contiennent une sagesse accumulée ; il faut se méfier des changements rapides.',{s:1.5,r:-1}],
+ ['Il faut juger chacune sur ses mérites.',{}],
+ ['Beaucoup servent à perpétuer des dominations ; il faut les déconstruire.',{s:-2,r:1}],
+ ['Notre civilisation décline et doit renouer avec ses valeurs.',{s:2,r:1,n:1}]]],
+['Religion','La place de la religion dans la société :',[
+ ['Elle relève strictement de la vie privée.',{s:-1}],
+ ['Les religions créent du lien et du sens ; elles ont leur place dans le débat public.',{s:1}],
+ ['Elle est une source d’aliénation qu’il est souhaitable de voir reculer.',{s:-1.5}],
+ ['Une société sans racines spirituelles finit par se désagréger.',{s:2}]]],
+['État','Le rôle de l’État devrait être avant tout :',[
+ ['Se limiter au régalien : police, justice, armée.',{e:2,a:-.5}],
+ ['Être stratège : investir, protéger l’industrie, planifier.',{e:-1,n:1,a:.5}],
+ ['Protéger et redistribuer : un État-providence fort.',{e:-1.5}],
+ ['Reculer au profit de l’auto-organisation : l’État est un instrument de domination.',{a:-2,r:1.5}]]],
+['Numérique','Face aux géants du numérique et à l’IA :',[
+ ['Laisser innover : trop de régulation nous fait prendre du retard.',{e:1.5,v:-.5}],
+ ['Les réguler fortement à l’échelle européenne.',{n:-1,e:-.5}],
+ ['Bâtir une souveraineté numérique nationale, quitte à fermer le marché.',{n:2,a:.5}],
+ ['Promouvoir le logiciel libre et les communs numériques, démanteler les monopoles.',{e:-1,a:-1}]]]
+];
+
+const ID=[
+['Communisme révolutionnaire',[-2,-1,.5,-.5,0,2],'Appropriation collective des moyens de production par une rupture révolutionnaire avec le capitalisme.','Marx, Lénine, Rosa Luxemburg'],
+['Anarchisme',[-2,-1.5,-2,-1,1,2],'Refus de l’État et de toute domination ; autogestion et libre fédération de communes et de coopératives.','Proudhon, Bakounine, Kropotkine'],
+['Socialisme démocratique',[-1.5,-1.5,-.5,.3,1,1],'Dépasser le capitalisme par les urnes et les mobilisations : planification, services publics étendus, refonte des institutions.','Jaurès, Gramsci'],
+['Écosocialisme',[-1.5,-1.5,-.5,0,2,1],'Crise écologique et capitalisme sont indissociables ; planification démocratique dans les limites planétaires.','André Gorz, Michael Löwy'],
+['Social-démocratie',[-.8,-.8,0,-.8,.5,-1.5],'Économie de marché corrigée par un État-providence fort, dialogue social et réformes graduelles.','Bernstein, Keynes, Mendès France'],
+['Écologie politique réformiste',[-.5,-1,-.5,-1,1.5,-.5],'Transition écologique par la régulation, l’investissement et la décentralisation, dans un cadre européen.','René Dumont, Hans Jonas'],
+['Décroissance',[-1,-.5,-1,0,2,1.5],'Sortir de la société de croissance : sobriété, relocalisation, autonomie et critique de la technique.','Jacques Ellul, Ivan Illich, Serge Latouche'],
+['Communalisme',[-1,-.5,-1.5,.5,1.5,1],'Démocratie directe locale : assemblées citoyennes et confédération de communes écologiques.','Murray Bookchin'],
+['Libéralisme social',[.5,-1,-.3,-1.5,0,-1.5],'Marché ouvert, libertés individuelles étendues, égalité des chances et construction européenne.','John Stuart Mill, John Rawls'],
+['Libéralisme classique',[1.5,-.5,-1,-.5,-.5,-1],'Primauté des libertés individuelles et économiques, État limité, état de droit.','Locke, Tocqueville, Bastiat, Hayek'],
+['Libertarianisme',[2,-.5,-2,0,-1,1],'L’État réduit au minimum, voire supprimé : propriété de soi, marché libre, liberté totale des mœurs.','Nozick, Rothbard, Ayn Rand'],
+['Démocratie chrétienne',[0,1,0,-1,.5,-1.5],'Économie sociale de marché, subsidiarité, primauté de la personne et de la famille, engagement européen.','Marc Sangnier, Robert Schuman, Emmanuel Mounier'],
+['Droite libérale-conservatrice',[1,1,.8,0,-.5,-1],'Économie libérale, ordre et autorité, valeurs traditionnelles, prudence face au changement.','Edmund Burke, Margaret Thatcher'],
+['Gaullisme',[0,.5,1,1.5,0,-.5],'Indépendance nationale, État fort et stratège, rassemblement par-delà le clivage gauche-droite.','Charles de Gaulle'],
+['Républicanisme souverainiste',[-1,-.3,.8,1.5,0,0],'Nation républicaine, laïcité exigeante, État social et rejet de l’Europe libérale.','Michelet, Charles Péguy'],
+['National-populisme',[-.3,1.5,1.5,2,-.5,1],'Priorité nationale, forte restriction de l’immigration, protectionnisme, opposition du peuple aux élites.',''],
+['Traditionalisme',[.5,2,1.5,1.5,.5,1],'Rejet de la modernité individualiste ; ordre fondé sur la religion, la famille et la hiérarchie.','Joseph de Maistre, Louis de Bonald'],
+['Conservatisme écologique',[0,1.5,0,1,1.5,0],'Écologie de l’enracinement : défense des paysages, du local, des limites et de la transmission.','Bernard Charbonneau, Roger Scruton'],
+['Centrisme technocratique',[.5,-.3,.5,-1.5,-.5,-2],'Gestion pragmatique par l’expertise, méfiance envers les idéologies, réformes de compétitivité.','Saint-Simon'],
+['Fédéralisme européen',[0,-1,0,-2,.5,-.5],'Dépasser les États-nations par une Europe fédérale et démocratique.','Altiero Spinelli, Jean Monnet']];
+
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L='abcde';
+let ans=new Array(Q.length).fill(null),cur=0,friend=null;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function show(v){for(const x of ['vIntro','vQuiz','vRes'])$(x).classList.toggle('hide',x!==v);window.scrollTo(0,0)}
+
+function hemi(filled){
+ const s=$('hemi');let out='',rows=7,k=0,tot=0;const seats=[];
+ for(let r=0;r<rows;r++){const R=80+r*17,n=Math.round(Math.PI*R/15);for(let i=0;i<n;i++){const t=Math.PI*(i+.5)/n;seats.push([t,200-R*Math.cos(t),200-R*Math.sin(t)])}}
+ seats.sort((a,b)=>a[0]-b[0]);tot=seats.length;
+ const f=Math.round(filled*tot);
+ out=seats.map((p,i)=>`<circle cx="${p[1].toFixed(1)}" cy="${p[2].toFixed(1)}" r="5.2" fill="${i<f?'var(--acc)':'var(--line)'}"/>`).join('');
+ s.innerHTML=out+'<rect x="170" y="196" width="60" height="10" fill="var(--ink)"/>';
+}
+
+function render(){
+ const q=Q[cur];
+ $('pBar').style.width=(cur/Q.length*100)+'%';
+ $('qTheme').textContent=q[0];$('qNum').textContent=(cur+1)+' / '+Q.length;
+ $('qText').textContent=q[1];
+ $('qOpts').innerHTML=q[2].map((o,i)=>`<button class="opt${ans[cur]===i?' on':''}" data-i="${i}"><span>${L[i].toUpperCase()}</span><span>${esc(o[0])}</span></button>`).join('');
+ $('bPrev').style.visibility=cur?'visible':'hidden';
+}
+function pick(i){ans[cur]=i;store.set('bp_ans',JSON.stringify(ans));
+ if(cur<Q.length-1){cur++;render()}else results()}
+
+function scores(a){
+ return AX.map(x=>{let s=0,d=0;Q.forEach((q,qi)=>{const v=a[qi];if(v===null||v===-1||v===undefined)return;const m=Math.max(...q[2].map(o=>Math.abs(o[1][x.k]||0)));if(!m)return;d+=m;s+=q[2][v][1][x.k]||0});return d?Math.max(-2,Math.min(2,2*s/d)):0});
+}
+const dist=(u,v)=>Math.sqrt(u.reduce((t,x,i)=>t+(x-v[i])**2,0));
+const DMAX=Math.sqrt(6*16);
+function matches(sc){return ID.map(d=>({d,p:Math.max(0,Math.round(100-dist(sc,d[1])/DMAX*100*1.6))})).sort((a,b)=>b.p-a.p)}
+function word(v,x){const a=Math.abs(v);if(a<.25)return 'Centre';const q=a<.75?'Légèrement':a<1.3?'Plutôt':'Très';return q+' '+(v<0?x.l:x.r)}
+const pos=v=>((v+2)/4*100).toFixed(1)+'%';
+
+function encode(name,sc,a){const o={n:name,s:sc.map(v=>+v.toFixed(2)),a:a.map(v=>v===null||v===-1?'-':L[v]).join('')};return 'BOUSSOLE-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function decode(c){try{c=c.trim().replace(/^BOUSSOLE-/,'');const o=JSON.parse(decodeURIComponent(escape(atob(c))));if(!Array.isArray(o.s)||o.s.length!==6)return null;o.s=o.s.map(Number);o.n=String(o.n||'Votre ami').slice(0,30);o.a=String(o.a||'');return o}catch(e){return null}}
+
+let mySc=[];
+function results(){
+ mySc=scores(ans);const m=matches(mySc);
+ $('rTitle').textContent=m[0].d[0];
+ const answered=ans.filter(v=>v!==null&&v!==-1).length;
+ $('rLead').textContent=`Votre profil est le plus proche de cette famille (${m[0].p} % de proximité), puis de « ${m[1].d[0]} » et « ${m[2].d[0]} ». Calculé sur ${answered} réponses exprimées.`;
+ drawAxes();
+ $('rCards').innerHTML=m.slice(0,3).map((x,i)=>`<div class="card${i?'':' first'}"><h3>${esc(x.d[0])}</h3><div class="pc">${x.p} %</div><p>${esc(x.d[2])}</p>${x.d[3]?`<p class="ref">Références : ${esc(x.d[3])}</p>`:''}</div>`).join('');
+ $('rRank').innerHTML=m.map(x=>`<div class="rk"><div>${esc(x.d[0])}<div class="b"><i style="width:${x.p}%"></i></div></div><em>${x.p} %</em></div>`).join('');
+ $('myName').value=store.get('bp_name')||'';
+ updCode();show('vRes');
+ if(friend)compare();
+}
+function drawAxes(){
+ $('rAxes').innerHTML=AX.map((x,i)=>`<div class="ax"><h3>${x.n}<small><span class="you">${word(mySc[i],x)}</span>${friend?` · <span class="him">${word(friend.s[i],x)}</span>`:''}</small></h3><div class="track">${friend?`<div class="pin fr" style="left:${pos(friend.s[i])}"></div>`:''}<div class="pin" style="left:${pos(mySc[i])}"></div></div><div class="poles"><span>${x.l}</span><span>${x.r}</span></div></div>`).join('');
+}
+function updCode(){const n=$('myName').value.trim()||'Mon ami';store.set('bp_name',$('myName').value);$('myCode').value=encode(n,mySc,ans)}
+
+function compare(){
+ $('rLegend').classList.remove('hide');$('lgFr').textContent=friend.n;
+ $('rKick').textContent='Votre résultat, comparé à '+friend.n;
+ drawAxes();
+ const agree=Math.max(0,Math.round(100-dist(mySc,friend.s)/DMAX*100*1.6));
+ const fm=matches(friend.s)[0];
+ const dis=[];
+ Q.forEach((q,i)=>{const a=ans[i],b=L.indexOf(friend.a[i]);if(a===null||a===-1||b<0||!q[2][b]||a===b)return;
+  const va=AX.map(x=>q[2][a][1][x.k]||0),vb=AX.map(x=>q[2][b][1][x.k]||0);dis.push({q,a,b,d:dist(va,vb)})});
+ dis.sort((x,y)=>y.d-x.d);
+ const same=Q.filter((q,i)=>ans[i]!==null&&ans[i]!==-1&&L.indexOf(friend.a[i])===ans[i]).length;
+ const box=$('rCompare');box.classList.remove('hide');
+ box.innerHTML=`<h2>Vous et ${esc(friend.n)} : ${agree} % de proximité</h2><p>${esc(friend.n)} est le plus proche de « ${esc(fm.d[0])} » (${fm.p} %). Vous avez donné exactement la même réponse à ${same} questions sur ${Q.length}.</p>`+
+ (dis.length?`<p><b>Vos plus gros désaccords</b></p><div class="dis">${dis.slice(0,5).map(x=>`<div><b>${esc(x.q[1])}</b><span class="you">Vous : ${esc(x.q[2][x.a][0])}</span><br><span class="him">${esc(friend.n)} : ${esc(x.q[2][x.b][0])}</span></div>`).join('')}</div>`:'');
+}
+
+$('qOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)pick(+b.dataset.i)});
+$('bSkip').onclick=()=>pick(-1);
+$('bPrev').onclick=()=>{if(cur>0){cur--;render()}};
+$('bStart').onclick=()=>{ans=new Array(Q.length).fill(null);cur=0;store.set('bp_ans',JSON.stringify(ans));show('vQuiz');render()};
+$('bResume').onclick=()=>{cur=ans.findIndex(v=>v===null);if(cur<0){results();return}show('vQuiz');render()};
+$('bReview').onclick=()=>{cur=0;show('vQuiz');render()};
+$('bRestart').onclick=()=>{$('bStart').click()};
+$('myName').addEventListener('input',updCode);
+$('bCopy').onclick=async()=>{const t=$('myCode');t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(_){}}$('copyOk').textContent=ok?'Code copié':'Sélectionnez le code et copiez-le manuellement'};
+$('bCmp').onclick=()=>{const f=decode($('frCode').value);if(!f){$('cmpErr').textContent='Code illisible : vérifiez qu’il est complet.';return}$('cmpErr').textContent='';friend=f;store.set('bp_friend',$('frCode').value.trim());compare();$('rCompare').scrollIntoView({behavior:'smooth'})};
+document.addEventListener('keydown',e=>{if($('vQuiz').classList.contains('hide'))return;const i=L.indexOf(e.key.toLowerCase());if(i>=0&&i<Q[cur][2].length)pick(i);if(e.key==='ArrowLeft'&&cur>0){cur--;render()}});
+
+try{const s=JSON.parse(store.get('bp_ans')||'null');if(Array.isArray(s)&&s.length===Q.length){ans=s;const n=s.filter(v=>v!==null).length;if(n>0)$('bResume').classList.remove('hide')}}catch(e){}
+const fc=store.get('bp_friend');if(fc){const f=decode(fc);if(f)friend=f}
+hemi(ans.filter(v=>v!==null).length/Q.length||.18);
+}
+</script>
+</body>
+</html>
