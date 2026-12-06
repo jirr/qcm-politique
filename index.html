@@ -42,8 +42,8 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 <section id="vIntro" class="wrap intro">
   <h1>Boussole politique : situez vos idées sur six axes</h1>
   <svg class="hemi" id="hemi" viewBox="0 0 400 210" aria-hidden="true"></svg>
-  <p>34 dilemmes concrets, sans questions caricaturales. Pour chacun, choisissez la position la plus proche de la vôtre, même si aucune n’est parfaite. Le résultat vous place sur six axes indépendants puis vous rapproche des grandes familles idéologiques.</p>
-  <div class="facts"><span><b>34</b> questions</span><span><b>6</b> axes</span><span><b>20</b> familles d’idées</span><span>environ <b>10 min</b></span></div>
+  <p><span class="nq">50</span> dilemmes concrets, sans questions caricaturales. Pour chacun, choisissez la position la plus proche de la vôtre, même si aucune n’est parfaite. Les réponses sont présentées dans un ordre aléatoire, et vous pouvez indiquer à chaque question si le sujet compte peu ou beaucoup pour vous : il pèsera d’autant dans le calcul. Le résultat vous place sur six axes indépendants puis vous rapproche des grandes familles idéologiques.</p>
+  <div class="facts"><span><b class="nq">50</b> questions</span><span><b>6</b> axes</span><span><b>20</b> familles d’idées</span><span>environ <b>15 min</b></span></div>
   <div id="friendIntro" class="friendnote hide"></div>
   <div style="display:flex;gap:12px;flex-wrap:wrap">
     <button class="btn" id="bStart">Commencer</button>
@@ -63,12 +63,16 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .opt span:first-child{width:28px;height:28px;border:2px solid var(--line);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px}
 .opt.on span:first-child{background:var(--acc);border-color:var(--acc);color:#fff}
 .qnav{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.imp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:-10px 0 18px;font-size:14px;color:var(--mut)}
+.imp button{min-height:36px;padding:4px 12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:18px;font-size:14px}
+.imp button.on{border-color:var(--acc);background:var(--acc);color:#fff}
 .skip{background:none;border:0;color:var(--mut);text-decoration:underline;min-height:44px;padding:0 6px}
 </style>
 <section id="vQuiz" class="wrap hide">
   <div class="prog"><i id="pBar"></i></div>
   <div class="qmeta"><span id="qTheme"></span><span id="qNum"></span></div>
   <h2 class="qtext" id="qText"></h2>
+  <div class="imp"><span>Ce sujet compte pour vous :</span><span id="qImp" style="display:contents"></span></div>
   <div class="opts" id="qOpts"></div>
   <div class="qnav">
     <button class="btn ghost" id="bPrev">Précédent</button>
@@ -341,7 +345,88 @@ const Q=[
  ['Laisser innover : trop de régulation nous fait prendre du retard.',{e:1.5,v:-.5}],
  ['Les réguler fortement à l’échelle européenne.',{n:-1,e:-.5}],
  ['Bâtir une souveraineté numérique nationale, quitte à fermer le marché.',{n:2,a:.5}],
- ['Promouvoir le logiciel libre et les communs numériques, démanteler les monopoles.',{e:-1,a:-1}]]]
+ ['Promouvoir le logiciel libre et les communs numériques, démanteler les monopoles.',{e:-1,a:-1}]]],
+['Dette publique','La dette publique française dépasse 110 % du PIB.',[
+ ['Priorité absolue : réduire fortement les dépenses publiques, quitte à tailler dans les services.',{e:2,r:.5}],
+ ['La résorber lentement, en combinant économies ciblées et hausses d’impôts modérées.',{e:.5,r:-1.5}],
+ ['Ce n’est pas le vrai problème : il faut s’endetter pour investir dans la transition et les services publics.',{e:-1,v:1}],
+ ['Annuler une partie de la dette détenue par la Banque centrale ou les créanciers financiers.',{e:-2,r:2}]]],
+['Fiscalité','L’impôt sur le revenu :',[
+ ['Un taux unique et bas pour tous, simple et lisible.',{e:2}],
+ ['Garder la progressivité actuelle, mais élargir la base pour que chacun contribue un peu.',{e:.5,r:-1}],
+ ['Plus de tranches et un taux marginal beaucoup plus élevé pour les plus hauts revenus.',{e:-1.5}],
+ ['Instaurer un revenu maximum : au-delà d’un certain seuil, tout est prélevé.',{e:-2,r:1.5,a:.5}]]],
+['Salaires','Le salaire minimum (SMIC) :',[
+ ['Le supprimer ou le moduler selon les régions et les secteurs, pour favoriser l’embauche.',{e:2}],
+ ['Le garder tel quel et alléger les cotisations sur les bas salaires.',{e:.5,r:-1}],
+ ['L’augmenter nettement et indexer les salaires sur l’inflation.',{e:-1.5}],
+ ['Réserver d’abord les emplois et les aides aux nationaux plutôt que toucher au SMIC.',{n:2,s:1}]]],
+['Syndicats','Les grèves dans les transports publics :',[
+ ['Imposer un service minimum strict, voire interdire la grève dans les services essentiels.',{a:2,e:1}],
+ ['Garder le droit de grève, avec des règles de préavis et de prévisibilité.',{r:-1}],
+ ['Le droit de grève est intouchable : c’est souvent le seul levier des salariés.',{e:-1,a:-1}],
+ ['La grève générale est un outil légitime pour changer de société.',{e:-1.5,r:2}]]],
+['Santé','La vaccination obligatoire face à une épidémie grave :',[
+ ['Oui, et avec des sanctions pour ceux qui refusent : la santé de tous prime.',{a:1.5,s:-.5}],
+ ['Recommander fortement et convaincre, sans obligation générale.',{a:-.5,r:-1}],
+ ['Non : chacun doit rester libre de ses choix médicaux.',{a:-2}],
+ ['Obligatoire seulement pour les soignants et les personnes au contact du public.',{a:.5}]]],
+['Famille','Face à la baisse de la natalité :',[
+ ['Une grande politique familiale nataliste, réservée aux familles françaises.',{n:2,s:1.5}],
+ ['Rétablir des allocations familiales universelles et généreuses.',{s:1,e:-.5}],
+ ['Ce n’est pas un problème : la planète est déjà surpeuplée.',{v:1.5,s:-1}],
+ ['Mieux concilier travail et vie de famille : crèches, congés parentaux égalitaires.',{s:-1,e:-1}],
+ ['L’immigration compense déjà en partie, ce qui est une bonne chose.',{n:-1.5,e:.5}]]],
+['Mémoire','La colonisation française :',[
+ ['Elle a eu aussi des aspects positifs ; la repentance permanente affaiblit le pays.',{s:1.5,n:1.5}],
+ ['Il faut la regarder lucidement, ni repentance ni glorification, et laisser travailler les historiens.',{r:-1}],
+ ['La France doit reconnaître officiellement ses crimes et engager des réparations.',{s:-1.5,n:-1}],
+ ['Ses logiques persistent aujourd’hui (Françafrique, discriminations) et doivent être combattues.',{s:-2,r:1.5,e:-.5}]]],
+['Service national','Un service national obligatoire pour les jeunes :',[
+ ['Oui, un vrai service militaire, pour la défense et le sens du devoir.',{a:2,n:1.5,s:1}],
+ ['Oui, mais civil : associations, écologie, solidarité.',{a:.5,v:.5}],
+ ['Volontaire seulement, bien rémunéré et valorisé.',{a:-.5,r:-1}],
+ ['Non : l’État n’a pas à disposer du temps des jeunes.',{a:-2,e:1}]]],
+['Médias','L’audiovisuel public (France Télévisions, Radio France) :',[
+ ['Le privatiser : ce n’est pas le rôle de l’État de faire de la télévision.',{e:2,a:-.5}],
+ ['Le garder, mais réduire son périmètre et son budget.',{e:1,r:-.5}],
+ ['Le renforcer et garantir son indépendance, face à la concentration des médias privés.',{e:-1,s:-.5}],
+ ['Limiter aussi la concentration des médias privés, voire démanteler les grands groupes.',{e:-1.5,r:1}]]],
+['Transports','La voiture individuelle :',[
+ ['Elle est synonyme de liberté ; il faut arrêter de pénaliser les automobilistes.',{v:-2,a:-.5}],
+ ['Accompagner le passage à l’électrique avec des aides à l’achat.',{v:.5,r:-1}],
+ ['Réduire fortement sa place en ville au profit des transports en commun et du vélo.',{v:1.5,a:.5}],
+ ['Rendre les transports publics gratuits et sortir du modèle tout-voiture.',{v:2,e:-1.5,r:1}]]],
+['Monnaie','L’euro :',[
+ ['Une protection indispensable ; il faudrait même une union budgétaire complète.',{n:-2}],
+ ['Le garder, en assouplissant les règles budgétaires européennes.',{n:-.5,e:-.5,r:-1}],
+ ['Revenir au franc pour retrouver la maîtrise de notre politique monétaire.',{n:2,r:1}],
+ ['Mettre la Banque centrale sous contrôle démocratique pour financer directement l’État.',{e:-1.5,a:.5,r:1}]]],
+['Solidarité internationale','L’aide publique au développement des pays pauvres :',[
+ ['L’augmenter nettement : c’est un devoir de justice mondiale.',{n:-1.5,e:-1}],
+ ['La maintenir, mais la conditionner à la coopération sur les migrations.',{n:.5,a:.5}],
+ ['La réduire : l’argent doit d’abord servir aux Français.',{n:2}],
+ ['La remplacer par l’ouverture des marchés : le commerce enrichit plus que l’aide.',{e:2,n:-1}]]],
+['Régions','Les langues régionales (breton, basque, corse, alsacien…) :',[
+ ['Leur donner un statut officiel et des écoles immersives financées par l’État.',{a:-1,n:-.5}],
+ ['Les soutenir comme patrimoine, le français restant la seule langue officielle.',{r:-1}],
+ ['L’unité de la République passe par le français ; ne pas encourager ces particularismes.',{a:1,n:1}],
+ ['Aller jusqu’à une large autonomie, voire l’indépendance, pour les peuples qui le souhaitent.',{a:-1.5,n:-1,r:1.5}]]],
+['Avortement','L’interruption volontaire de grossesse (IVG) :',[
+ ['Un droit fondamental, qu’il faut encore étendre (délais, accès partout sur le territoire).',{s:-2}],
+ ['Le cadre actuel, inscrit dans la Constitution, est le bon.',{s:-.5,r:-1}],
+ ['Un droit à garder, mais à mieux prévenir, et je regrette sa banalisation.',{s:1}],
+ ['Il faut fortement le restreindre : c’est une atteinte à la vie.',{s:2,a:1}]]],
+['Sciences','Les OGM et nouvelles techniques génomiques en agriculture :',[
+ ['Les autoriser largement : la science permet de nourrir plus avec moins de pesticides.',{v:-1.5,e:1}],
+ ['Autoriser au cas par cas, après évaluation indépendante.',{r:-1.5}],
+ ['Les interdire au nom du principe de précaution.',{v:1.5,a:.5}],
+ ['Les refuser : la brevetabilité du vivant livre les paysans aux multinationales.',{v:1.5,e:-1.5,r:1}]]],
+['Entreprise','Le partage du pouvoir et des profits dans les grandes entreprises :',[
+ ['Il appartient aux actionnaires, qui prennent les risques.',{e:2}],
+ ['Développer l’intéressement et la participation des salariés.',{e:.5,r:-1}],
+ ['La moitié des sièges des conseils d’administration aux salariés, comme en Allemagne.',{e:-1,a:-.5}],
+ ['Les entreprises devraient appartenir à ceux qui y travaillent.',{e:-2,a:-1,r:1.5}]]]
 ];
 
 const ID=[
@@ -369,7 +454,10 @@ const ID=[
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L='abcde';
-let ans=new Array(Q.length).fill(null),cur=0,friend=null;
+let ans=new Array(Q.length).fill(null),imp=new Array(Q.length).fill(1),perm=mkPerm(),cur=0,friend=null;
+const IMP=[['Secondaire',.5],['Normale',1],['Essentielle',2]];
+function mkPerm(){return Q.map(q=>{const p=q[2].map((_,i)=>i);for(let i=p.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[p[i],p[j]]=[p[j],p[i]]}return p})}
+function saveState(){store.set('bp_ans',JSON.stringify(ans));store.set('bp_imp',JSON.stringify(imp));store.set('bp_perm',JSON.stringify(perm))}
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 function show(v){for(const x of ['vIntro','vQuiz','vRes'])$(x).classList.toggle('hide',x!==v);window.scrollTo(0,0)}
@@ -388,14 +476,15 @@ function render(){
  $('pBar').style.width=(cur/Q.length*100)+'%';
  $('qTheme').textContent=q[0];$('qNum').textContent=(cur+1)+' / '+Q.length;
  $('qText').textContent=q[1];
- $('qOpts').innerHTML=q[2].map((o,i)=>`<button class="opt${ans[cur]===i?' on':''}" data-i="${i}"><span>${L[i].toUpperCase()}</span><span>${esc(o[0])}</span></button>`).join('');
+ $('qImp').innerHTML=IMP.map((x,i)=>`<button class="${imp[cur]===i?'on':''}" data-w="${i}" aria-pressed="${imp[cur]===i}">${x[0]}</button>`).join('');
+ $('qOpts').innerHTML=perm[cur].map((oi,p)=>`<button class="opt${ans[cur]===oi?' on':''}" data-i="${oi}"><span>${L[p].toUpperCase()}</span><span>${esc(q[2][oi][0])}</span></button>`).join('');
  $('bPrev').style.visibility=cur?'visible':'hidden';
 }
-function pick(i){ans[cur]=i;store.set('bp_ans',JSON.stringify(ans));
+function pick(i){ans[cur]=i;saveState();
  if(cur<Q.length-1){cur++;render()}else results()}
 
 function scores(a){
- return AX.map(x=>{let s=0,d=0;Q.forEach((q,qi)=>{const v=a[qi];if(v===null||v===-1||v===undefined)return;const m=Math.max(...q[2].map(o=>Math.abs(o[1][x.k]||0)));if(!m)return;d+=m;s+=q[2][v][1][x.k]||0});return d?Math.max(-2,Math.min(2,2*s/d)):0});
+ return AX.map(x=>{let s=0,d=0;Q.forEach((q,qi)=>{const v=a[qi];if(v===null||v===-1||v===undefined)return;const m=Math.max(...q[2].map(o=>Math.abs(o[1][x.k]||0)));if(!m)return;const k=IMP[imp[qi]][1];d+=k*m;s+=k*(q[2][v][1][x.k]||0)});return d?Math.max(-2,Math.min(2,2*s/d)):0});
 }
 const dist=(u,v)=>Math.sqrt(u.reduce((t,x,i)=>t+(x-v[i])**2,0));
 const DMAX=Math.sqrt(6*16);
@@ -411,7 +500,8 @@ function results(){
  mySc=scores(ans);const m=matches(mySc);
  $('rTitle').textContent=m[0].d[0];
  const answered=ans.filter(v=>v!==null&&v!==-1).length;
- $('rLead').textContent=`Votre profil est le plus proche de cette famille (${m[0].p} % de proximité), puis de « ${m[1].d[0]} » et « ${m[2].d[0]} ». Calculé sur ${answered} réponses exprimées.`;
+ const nHi=imp.filter((w,i)=>w===2&&ans[i]!==null&&ans[i]!==-1).length,nLo=imp.filter((w,i)=>w===0&&ans[i]!==null&&ans[i]!==-1).length;
+ $('rLead').textContent=`Votre profil est le plus proche de cette famille (${m[0].p} % de proximité), puis de « ${m[1].d[0]} » et « ${m[2].d[0]} ». Calculé sur ${answered} réponses exprimées`+(nHi||nLo?`, dont ${nHi} sujet${nHi>1?'s':''} jugé${nHi>1?'s':''} essentiel${nHi>1?'s':''} (poids double) et ${nLo} secondaire${nLo>1?'s':''} (poids moitié).`:'.');
  drawAxes();
  $('rCards').innerHTML=m.slice(0,3).map((x,i)=>`<div class="card${i?'':' first'}"><h3>${esc(x.d[0])}</h3><div class="pc">${x.p} %</div><p>${esc(x.d[2])}</p>${x.d[3]?`<p class="ref">Références : ${esc(x.d[3])}</p>`:''}</div>`).join('');
  $('rRank').innerHTML=m.map(x=>`<div class="rk"><div>${esc(x.d[0])}<div class="b"><i style="width:${x.p}%"></i></div></div><em>${x.p} %</em></div>`).join('');
@@ -443,16 +533,20 @@ function compare(){
 $('qOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)pick(+b.dataset.i)});
 $('bSkip').onclick=()=>pick(-1);
 $('bPrev').onclick=()=>{if(cur>0){cur--;render()}};
-$('bStart').onclick=()=>{ans=new Array(Q.length).fill(null);cur=0;store.set('bp_ans',JSON.stringify(ans));show('vQuiz');render()};
+$('bStart').onclick=()=>{ans=new Array(Q.length).fill(null);imp=new Array(Q.length).fill(1);perm=mkPerm();cur=0;saveState();show('vQuiz');render()};
 $('bResume').onclick=()=>{cur=ans.findIndex(v=>v===null);if(cur<0){results();return}show('vQuiz');render()};
 $('bReview').onclick=()=>{cur=0;show('vQuiz');render()};
 $('bRestart').onclick=()=>{$('bStart').click()};
 $('myName').addEventListener('input',updCode);
 $('bCopy').onclick=async()=>{const t=$('myCode');t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(_){}}$('copyOk').textContent=ok?'Code copié':'Sélectionnez le code et copiez-le manuellement'};
 $('bCmp').onclick=()=>{const f=decode($('frCode').value);if(!f){$('cmpErr').textContent='Code illisible : vérifiez qu’il est complet.';return}$('cmpErr').textContent='';friend=f;store.set('bp_friend',$('frCode').value.trim());compare();$('rCompare').scrollIntoView({behavior:'smooth'})};
-document.addEventListener('keydown',e=>{if($('vQuiz').classList.contains('hide'))return;const i=L.indexOf(e.key.toLowerCase());if(i>=0&&i<Q[cur][2].length)pick(i);if(e.key==='ArrowLeft'&&cur>0){cur--;render()}});
+document.addEventListener('keydown',e=>{if($('vQuiz').classList.contains('hide'))return;const p=L.indexOf(e.key.toLowerCase());if(p>=0&&p<perm[cur].length)pick(perm[cur][p]);if(e.key==='ArrowLeft'&&cur>0){cur--;render()}});
+$('qImp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;imp[cur]=+b.dataset.w;saveState();render()});
+for(const el of document.querySelectorAll('.nq'))el.textContent=Q.length;
 
 try{const s=JSON.parse(store.get('bp_ans')||'null');if(Array.isArray(s)&&s.length===Q.length){ans=s;const n=s.filter(v=>v!==null).length;if(n>0)$('bResume').classList.remove('hide')}}catch(e){}
+try{const w=JSON.parse(store.get('bp_imp')||'null');if(Array.isArray(w)&&w.length===Q.length&&w.every(x=>IMP[x]))imp=w}catch(e){}
+try{const p=JSON.parse(store.get('bp_perm')||'null');if(Array.isArray(p)&&p.length===Q.length&&p.every((x,i)=>Array.isArray(x)&&x.length===Q[i][2].length&&[...x].sort().every((v,j)=>v===j)))perm=p;else store.set('bp_perm',JSON.stringify(perm))}catch(e){}
 const fc=store.get('bp_friend');if(fc){const f=decode(fc);if(f)friend=f}
 hemi(ans.filter(v=>v!==null).length/Q.length||.18);
 }
